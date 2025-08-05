@@ -15,9 +15,20 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <stdint.h>
+#include <stdbool.h>
 #include QMK_KEYBOARD_H
 #include "keymap_german.h"
 #include "sendstring_german.h"
+#include "raw_hid.h"
+#include "rgb_matrix.h"
+
+struct led_color {
+    bool active;
+    uint8_t red;
+    uint8_t green;
+    uint8_t blue;
+} led_color = {false, 0, 0, 0};
 
 enum {
     TD_Q_RUN,
@@ -103,6 +114,7 @@ bool caps_word_press_user(uint16_t keycode) {
         case KC_BSPC:
         case KC_DEL:
         case KC_UNDS:
+        case KC_SEMICOLON:
             return true;
 
         default:
@@ -118,7 +130,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
      GUI_T(KC_A),     ALT_T(KC_S),    CTL_T(KC_D),    SFT_T(KC_F),    KC_G,    KC_H,    RSFT_T(KC_J),    CTL_T(KC_K),    ALT_T(KC_L), GUI_T(DE_ADIA),
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-     LT(1, KC_Z),     RALT_T(KC_X),   KC_C,    KC_V,    KC_B,              KC_N,    KC_M, KC_COMM,  RALT_T(KC_DOT), DE_MINS,
+     LT(2, KC_Z),     RALT_T(KC_X),   KC_C,    KC_V,    KC_B,              KC_N,    KC_M, KC_COMM,  RALT_T(KC_DOT), DE_MINS,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                        LT(4, KC_ESC), LT(2, KC_SPC),  LT(3, KC_TAB),  LT(6, KC_ENT), LT(5, KC_BSPC), LT(7, KC_DEL)
                                       //`--------------------------'  `--------------------------'
@@ -126,23 +138,23 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // EXTRA
   [1] = LAYOUT_split_3x5_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                         KC_6,    KC_7,    KC_8,    KC_9,    KC_0,
+     KC_Q,     KC_W,    KC_I,    KC_R,    KC_T,                                 KC_F1,    KC_F2,   KC_F3,  KC_F4,   KC_F5,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      KC_LEFT, KC_DOWN,   KC_UP,KC_RIGHT, XXXXXXX,
-  //|-------+--------+--------+--------+--------+--------|                   |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, QK_BOOT, KC_KB_POWER, QK_RBT, DB_TOGG,                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          KC_LGUI, KC_SPC,  _______,     MO(3), KC_ENT, KC_RALT
+     GUI_T(KC_A),     ALT_T(KC_S),    CTL_T(KC_D),    SFT_T(KC_F),    KC_G,     DF(0),   KC_BTN1, KC_BTN3, KC_BTN2, KC_F6,
+  //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+     KC_1,    KC_2,     KC_3,    KC_4,    KC_O,                                 KC_F7, LSFT(KC_1), LSFT(KC_2), LSFT(KC_3), LSFT(KC_4),
+  //|--------+--------+--------+--------+--------+--------+--------|  |--------+----CW_TOGG,  ----+--------+--------+--------+--------+--------|
+                       LT(4, KC_ESC), LT(2, KC_SPC),  LT(3, KC_TAB),  LT(6, KC_ENT), LT(5, KC_BSPC), LT(7, KC_DEL)
                                       //`--------------------------'  `--------------------------'
   ),
   // NAV
   [2] = LAYOUT_split_3x5_3(
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      KC_EXLM,   KC_AT, KC_HASH,  KC_DLR, KC_PERC,                      KC_CAPS, LSFT(KC_INS), LCTL(KC_INS), LSFT(KC_DEL), KC_RPRN,
+      KC_EXLM,   KC_AT, KC_HASH,  KC_DLR, KC_PERC,                              KC_CAPS, LSFT(KC_INS), LCTL(KC_INS), LSFT(KC_DEL), KC_RPRN,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, XXXXXXX,                      CW_TOGG,  KC_LEFT, KC_DOWN, KC_UP, KC_RGHT,
+      KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, DF(1),                              KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, CW_TOGG,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                      KC_INS, KC_HOME, KC_PGDN, KC_PGUP, KC_END,
+      XXXXXXX, QK_BOOT, KC_KB_POWER, QK_RBT, XXXXXXX,                              KC_INS, KC_HOME, KC_PGDN, KC_PGUP, KC_END,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           XXXXXXX,  XXXXXXX,  XXXXXXX,     XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
@@ -206,5 +218,24 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           KC_APP,  KC_SPC, KC_TAB,     XXXXXXX, XXXXXXX, XXXXXXX
                                       //`--------------------------'  `--------------------------'
-  )
+  ),
 };
+
+bool rgb_matrix_indicators_user(void) {
+    if (led_color.active) {
+        rgb_matrix_set_color_all(led_color.red, led_color.green, led_color.blue);
+        return false;
+        //RGB_MATRIX_INDICATOR_SET_COLOR(5, led_color.red, led_color.green, led_color.blue); // assuming caps lock is at led #5
+    }
+    return false;
+}
+
+void raw_hid_receive(uint8_t *data, uint8_t length) {
+    // rgb_matrix_toggle();
+    rgb_matrix_enable();
+    led_color.active = data[0];
+    led_color.red = data[1];
+    led_color.green = data[2];
+    led_color.blue = data[3];
+    raw_hid_send(data, length);
+}
