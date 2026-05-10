@@ -48,7 +48,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case EN:
             if (record->event.pressed) {
-                SEND_STRING("max.schumann@example.com");
+                SEND_STRING("mp@DeCix~2019!");
             }
 
             return false;
